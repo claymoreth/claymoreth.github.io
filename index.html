@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Isle — a survival game</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #141a14;
+    overflow: hidden;
+  }
+  body {
+    display: flex; align-items: center; justify-content: center;
+  }
+  #wrap {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+  }
+  canvas {
+    display: block;
+    width: 100%; height: 100%;
+    image-rendering: auto;
+    background: #1d2b1d;
+    cursor: crosshair;
+  }
+  #status {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="960" height="540"></canvas>
+  <div id="status" aria-live="polite">Emberfall Isle loading</div>
+</div>
+<script src="./src/config.js"></script>
+<script src="./src/random.js"></script>
+<script src="./src/audio.js"></script>
+<script src="./src/input.js"></script>
+<script src="./src/world.js"></script>
+<script src="./src/items.js"></script>
+<script src="./src/player.js"></script>
+<script src="./src/creatures.js"></script>
+<script src="./src/craft.js"></script>
+<script src="./src/render.js"></script>
+<script src="./src/ui.js"></script>
+<script src="./src/shots.js"></script>
+<script src="./src/main.js"></script>
+<script>
+  (function () {
+    'use strict';
+    var canvas = document.getElementById('game');
+    var game = window.boot(canvas);
+    var status = document.getElementById('status');
+    // Announce state changes for the hidden live region.
+    var lastState = '';
+    setInterval(function () {
+      if (game && game.state !== lastState) {
+        lastState = game.state;
+        status.textContent = 'Emberfall Isle: ' + lastState +
+          (lastState === 'playing' ? ', day ' + game.day : '');
+      }
+    }, 500);
+    window.addEventListener('error', function (e) {
+      status.textContent = 'Emberfall Isle error: ' + (e.message || 'unknown');
+    });
+  })();
+</script>
+</body>
+</html>
