@@ -75,8 +75,16 @@ export function updateShip(G, dt) {
     const d = Math.sqrt(d2) || 1;
     const pullRange = p.r * 5;
     if (d < pullRange && d > p.r * 0.6) {
+      // Cap the pull BELOW full thrust (260): at the old cap the strongest
+      // well, Korvac, pulled exactly as hard as the engine could push, so
+      // a ship that drifted inside d<145 of Korvac could never gain
+      // outward speed by thrusting away — it sat at the planet's edge
+      // burning fuel until it was stranded with an empty tank (the survey
+      // ring, d<148, sits almost entirely inside that trap). With the cap
+      // at 200 the engine always wins by 60, so every well is escapable
+      // while slingshots still work.
       let pull = p.gravity / d2;
-      if (pull > 260) pull = 260; // cap: slingshot, not a trap
+      if (pull > 200) pull = 200;
       ship.vx += (dx / d) * pull * dt;
       ship.vy += (dy / d) * pull * dt;
     }

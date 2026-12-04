@@ -86,30 +86,47 @@ export function drawHUD(ctx, G) {
   ctx.fillText('M — STAR CHART', W - 14, 64);
   ctx.textAlign = 'left';
 
-  // --- right: discovery log (last 8) ---
+  // --- right: discovery log (last 6 entries, wrapped, never trimmed) ---
+  // Long entries used to be trimmed to one line, which cut scan results
+  // and survey messages mid-information ("Scan: HELIO STATION — Home,
+  // ric…") and hid exactly the fact the player had clicked to learn.
+  // Entries now wrap onto a second line; the panel grows with the lines.
   const logW = 268;
   const logX = W - logW - 14;
   const logY = 84;
+  ctx.font = '12px system-ui, sans-serif';
+  const wrapLine = (text) => {
+    const words = text.split(' ');
+    const lines = [''];
+    for (const w of words) {
+      const test = lines[lines.length - 1] ? `${lines[lines.length - 1]} ${w}` : w;
+      if (ctx.measureText(test).width > logW - 20 && lines[lines.length - 1]) lines.push(w);
+      else lines[lines.length - 1] = test;
+    }
+    return lines.slice(0, 2); // at most two lines per entry
+  };
+  const logWrapped = G.logEntries.slice(-6).map((e) => ({
+    kind: e.kind,
+    lines: wrapLine(`${fmtTime(e.t)}  ${e.text}`),
+  }));
+  const logLines = logWrapped.reduce((n, w) => n + w.lines.length, 0);
+  const logH = 36 + logLines * 17 + 8;
   ctx.fillStyle = 'rgba(8, 12, 24, 0.66)';
-  ctx.fillRect(logX, logY, logW, 168);
+  ctx.fillRect(logX, logY, logW, logH);
   ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-  ctx.strokeRect(logX + 0.5, logY + 0.5, logW, 168);
+  ctx.strokeRect(logX + 0.5, logY + 0.5, logW, logH);
   ctx.fillStyle = '#ffd76a';
   ctx.font = 'bold 12px system-ui, sans-serif';
   ctx.fillText('DISCOVERY LOG', logX + 10, logY + 15);
   ctx.font = '12px system-ui, sans-serif';
-  const entries = G.logEntries.slice(-8);
-  entries.forEach((e, i) => {
-    const y = logY + 36 + i * 17;
-    ctx.fillStyle = e.kind === 'gold' ? '#ffd76a' : e.kind === 'red' ? '#ff8a7a' : '#dfe6f2';
-    // The panel is 268 px wide: trim long entries so text never
-    // overflows the box at small window sizes.
-    let line = `${fmtTime(e.t)}  ${e.text}`;
-    while (line.length > 4 && ctx.measureText(line).width > logW - 20) {
-      line = `${line.slice(0, -4)}…`;
+  let logLineY = logY + 36;
+  for (const { kind, lines } of logWrapped) {
+    ctx.fillStyle = kind === 'gold' ? '#ffd76a' : kind === 'red' ? '#ff8a7a' : '#dfe6f2';
+    for (const ln of lines) {
+      ctx.fillText(ln, logX + 10, logLineY);
+      logLineY += 17;
     }
-    ctx.fillText(line, logX + 10, y);
-  });
+  }
 
   // --- bottom-right: minimap ---
   drawMinimap(ctx, G);
@@ -255,7 +272,7 @@ export function drawTitle(ctx, G) {
   ctx.font = 'bold 15px system-ui, sans-serif';
   const lines = [
     'WASD / Arrows — thrust (Newtonian drift, gravity slingshots)',
-    'Mouse click — scan pulse (reveals richness)    E (hold) — dock / mine ice / scoop gas',
+    'Mouse click — scan pulse (reveals richness)    E (hold) — refuel at dock / mine ice / scoop gas',
     'M / Tab — star chart    P — pause    R — restart    U — mute',
   ];
   lines.forEach((ln, i) => ctx.fillText(ln, W / 2, H * 0.24 + 140 + i * 26));

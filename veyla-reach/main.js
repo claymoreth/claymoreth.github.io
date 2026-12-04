@@ -418,12 +418,24 @@ function render() {
       ctx.setLineDash([]);
     }
     // Name label (hidden on the title screen: the panel already covers
-    // the centre and the labels bled through its text).
+    // the centre and the labels bled through its text). Also hidden when
+    // the label would land on a screen-space HUD panel: a world-space
+    // label over the discovery log or the cargo line reads as text on
+    // text — CINDER's label sat on the log every time the ship docked
+    // at Helio, the camera putting Cinder behind the log panel.
     if (G.state !== 'title') {
-      ctx.fillStyle = p.surveyed ? '#8fe8a8' : '#fff';
-      ctx.font = 'bold 13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(p.name, p.x, p.y - p.r - 12);
+      const lsx = p.x - camX + W / 2;
+      const lsy = p.y - p.r - 12 - camY + H / 2;
+      const onHUD = lsy < 125
+        || (lsx > W - 345 && lsy > 70 && lsy < 365) // discovery log
+        || (lsx > W - 245 && lsy > H - 203) // minimap
+        || (lsx < 385 && lsy > H - 193); // context hint
+      if (!onHUD) {
+        ctx.fillStyle = p.surveyed ? '#8fe8a8' : '#fff';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.name, p.x, p.y - p.r - 12);
+      }
     }
     ctx.textAlign = 'left';
   }
