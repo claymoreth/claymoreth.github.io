@@ -100,7 +100,12 @@ export function updateScan(G, dt) {
     scan.progress = 0;
     return;
   }
-  if (scan.target !== target) {
+  // Compare by id, not by object identity: the belt target is a fresh
+  // object literal every frame, so an identity check reset progress
+  // to 0 on every frame and the belt survey could NEVER complete —
+  // Atlas 8/8 (and the win) was unreachable. Three autopilot runs
+  // sat in the belt for 150 s+ each with progress stuck at 1%.
+  if (!scan.target || scan.target.id !== target.id) {
     scan.target = target;
     scan.progress = 0;
   }
