@@ -120,9 +120,17 @@ function applyShot(shot) {
   }
   if (shot === 'play') {
     G.state = 'playing';
-    G.ship.x = 820; G.ship.y = 300;
-    G.ship.vx = 60; G.ship.vy = -30;
-    G.res.fuel = 62; G.res.hull = 88; G.res.salvage = 34;
+    // Staged mid-survey approach on Korvac — parked where NOTHING can
+    // move the ship, so the shot is identical whenever it is taken:
+    // (560,420) is 420 px from Korvac (outside its 390 pull range),
+    // outside every other well, out of the belt band and clear of every
+    // rock, with zero velocity. The old spot (820,300) sat inside
+    // Korvac's pull with an inward drift: gravity dragged the ship into
+    // the planet in ~2 s and the hero screenshot showed a red
+    // "Impact with KORVAC: hull -13" line with HULL 75/100.
+    G.ship.x = 560; G.ship.y = 420;
+    G.ship.vx = 0; G.ship.vy = 0;
+    G.res.fuel = 62; G.res.hull = 100; G.res.salvage = 34;
     G.res.cargo = { Titanium: 6, 'Water Ice': 4 };
     G.system.planets.find((p) => p.id === 'cinder').surveyed = true;
     G.system.planets.find((p) => p.id === 'thalea').surveyed = true;
@@ -142,9 +150,16 @@ function applyShot(shot) {
   }
   if (shot === 'discovery') {
     G.state = 'playing';
-    G.ship.x = -920; G.ship.y = 560;
-    G.ship.vx = 10; G.ship.vy = 5;
-    G.res.fuel = 48; G.res.hull = 92; G.res.salvage = 71;
+    // Same staged-state trap as 'play' (fixed the same way): the old
+    // spot (-920,560) sat 85 px from Vesk — inside its 220 pull range
+    // and its survey ring — so gravity dragged the ship into Vesk and
+    // the screenshot showed TWO red "Impact with VESK" lines with HULL
+    // 79/100. Now parked at (-700,620): 280 px from Vesk (outside its
+    // pull range), outside every other well and the belt, zero velocity
+    // — the scene is frozen, hull stays 100, no red log lines.
+    G.ship.x = -700; G.ship.y = 620;
+    G.ship.vx = 0; G.ship.vy = 0;
+    G.res.fuel = 48; G.res.hull = 100; G.res.salvage = 71;
     G.res.cargo = { Titanium: 6, 'Water Ice': 9, Crystals: 6 };
     for (const id of ['cinder', 'thalea', 'korvac']) {
       G.system.planets.find((p) => p.id === id).surveyed = true;
@@ -417,27 +432,7 @@ function render() {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    // Name label (hidden on the title screen: the panel already covers
-    // the centre and the labels bled through its text). Also hidden when
-    // the label would land on a screen-space HUD panel: a world-space
-    // label over the discovery log or the cargo line reads as text on
-    // text — CINDER's label sat on the log every time the ship docked
-    // at Helio, the camera putting Cinder behind the log panel.
-    if (G.state !== 'title') {
-      const lsx = p.x - camX + W / 2;
-      const lsy = p.y - p.r - 12 - camY + H / 2;
-      const onHUD = lsy < 125
-        || (lsx > W - 345 && lsy > 70 && lsy < 365) // discovery log
-        || (lsx > W - 245 && lsy > H - 203) // minimap
-        || (lsx < 385 && lsy > H - 193); // context hint
-      if (!onHUD) {
-        ctx.fillStyle = p.surveyed ? '#8fe8a8' : '#fff';
-        ctx.font = 'bold 13px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.name, p.x, p.y - p.r - 12);
-      }
-    }
-    ctx.textAlign = 'left';
+    // (Name labels are drawn in a second pass after the ship — see below.)
   }
 
   // Scan pulse ring.
@@ -481,6 +476,34 @@ function render() {
   ctx.arc(4, 0, 3, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+
+  // Planet name labels, in a second pass AFTER the ship so a label is
+  // never covered by the ship sprite: when docked, the ship sits at
+  // (0,-62) — exactly where HELIO STATION's label hangs (0,-58) — and
+  // the sprite covered the middle of the text ("HELIO⚪TATION").
+  // Labels stay hidden on the title screen (the panel already covers
+  // the centre and the labels bled through its text) and when the label
+  // would land on a screen-space HUD panel: a world-space label over
+  // the discovery log or the cargo line reads as text on text —
+  // CINDER's label sat on the log every time the ship docked at Helio,
+  // the camera putting Cinder behind the log panel.
+  if (G.state !== 'title') {
+    for (const p of visiblePlanets(G.system)) {
+      const lsx = p.x - camX + W / 2;
+      const lsy = p.y - p.r - 12 - camY + H / 2;
+      const onHUD = lsy < 125
+        || (lsx > W - 345 && lsy > 70 && lsy < 365) // discovery log
+        || (lsx > W - 245 && lsy > H - 203) // minimap
+        || (lsx < 385 && lsy > H - 193); // context hint
+      if (!onHUD) {
+        ctx.fillStyle = p.surveyed ? '#8fe8a8' : '#fff';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.name, p.x, p.y - p.r - 12);
+      }
+    }
+    ctx.textAlign = 'left';
+  }
 
   ctx.restore();
 
