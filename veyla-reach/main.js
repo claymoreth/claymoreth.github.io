@@ -165,14 +165,14 @@ function applyShot(shot) {
     for (const p of G.system.planets) p.surveyed = true;
     G.system.planets.find((p) => p.id === 'aurora').revealed = true;
     G.scan.beltDone = true;
-    G.discoveries = 8;
+    G.discoveries = 7; // max discoverable: 6 worlds + belt (Helio is pre-charted)
     G.res.salvage = 148;
     G.res.fuel = 41;
     G.res.hull = 76;
     G.ship.docked = true;
     G.state = 'win';
-    G.finalStats = { timeLeft: 312, salvage: 148, discoveries: 8, hull: 76, fuel: 41 };
-    G.finalScore = 312 * 2 + 148 + 8 * 25;
+    G.finalStats = { timeLeft: 312, salvage: 148, discoveries: 7, hull: 76, fuel: 41 };
+    G.finalScore = 312 * 2 + 148 + 7 * 25;
     G.bestAtlas = 8;
     // The HUD clock must match the win panel's "Time to spare 5:12":
     // the storm was left at its 15:00 initial value here.

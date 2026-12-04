@@ -293,7 +293,10 @@ export function drawWin(ctx, G) {
   ctx.fillStyle = '#fff';
   ctx.font = '16px system-ui, sans-serif';
   const s = G.finalStats;
-  ctx.fillText(`Time to spare ${fmtTime(s.timeLeft)}  ·  Salvage ${s.salvage}  ·  Discoveries ${s.discoveries}/8`, W / 2, H * 0.24 + 132);
+  // Discoveries max out at 7, not 8: Helio Station is charted at
+  // launch and never goes through a survey, so a completed game
+  // always showed "Discoveries 7/8" — as if one were missing.
+  ctx.fillText(`Time to spare ${fmtTime(s.timeLeft)}  ·  Salvage ${s.salvage}  ·  Discoveries ${s.discoveries}/7`, W / 2, H * 0.24 + 132);
   ctx.fillText(`Hull ${Math.floor(s.hull)}%  ·  Fuel ${Math.floor(s.fuel)} left`, W / 2, H * 0.24 + 158);
   ctx.fillStyle = '#ffd76a';
   ctx.font = 'bold 18px system-ui, sans-serif';
